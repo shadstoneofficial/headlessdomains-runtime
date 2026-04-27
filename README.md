@@ -13,6 +13,24 @@ This image uses:
 - Official HeadlessDomains Python SDK: `headlessdomains`
 - Tempo-backed MPP signing: `pympp[tempo]` (to fulfill `402 Payment Required` challenges)
 
+## 💡 What is this and who uses it? (A Human Explanation)
+
+Right now, the internet is built for humans. When you buy a domain name, you go to a website, put it in a cart, type in your credit card, and click "Buy." 
+
+**The use case for this project is to allow an AI Agent to do that exact same thing, entirely on its own.**
+
+This Docker image is designed to be used by **AI Agents, Orchestrators, and CI/CD Pipelines** (not humans typing commands). Think of systems like AutoGPT, BabyAGI, Kubernetes CronJobs, or even a simple GitHub Action. These are "headless" systems that need to perform tasks autonomously without a human sitting there to click "Pay".
+
+### Core Use Cases:
+1. **Autonomous Agent Creation (The "Register" Flow):**
+   Imagine a developer tells an AI agent: *"I need you to build a new weather app, host it, and get a domain name for it."* The agent writes the code, spins up a server, and then **uses this Docker image** to automatically talk to `headlessdomains.com`. It says "I want `weather.chatbot`", handles the `402 Payment Required` challenge using its own Tempo crypto-wallet, cryptographically signs the transaction, and buys the domain name instantly without ever asking the developer for a credit card.
+   
+2. **Autonomous Maintenance (The "Renew" Flow):**
+   Domain names expire. If an AI agent owns a domain name, it needs to remember to renew it. A company could set up a weekly Kubernetes CronJob that runs this Docker image with `HD_ACTION="renew"`. Every week, the job spins up, checks if the domain needs renewing, and if it does, it autonomously pays the renewal fee using its Tempo wallet.
+
+### Why is this specific repo necessary?
+The official HeadlessDomains Python SDK tells you *when* you need to pay, but it doesn't actually sign the cryptographic transaction to *make* the payment. This repository bridges that gap. It packages the SDK and the payment signer (`pympp[tempo]`) into one single, easy-to-use Docker container so orchestrators just pass an API key and a Wallet key, and the container handles the complicated payment loop.
+
 ## 1) Minimal Dockerfile
 
 See: `Dockerfile` (base: `python:3.11-slim`, non-root, no cache).
