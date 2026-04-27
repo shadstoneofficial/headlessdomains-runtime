@@ -1,0 +1,7 @@
+# Official HeadlessDomains SDK
+headlessdomains==0.1.4
+
+# Tempo-backed MPP signing (required to fulfill 402 challenges)
+# NOTE: requires Python 3.11+.
+pympp[tempo] @ git+https://github.com/tempoxyz/pympp@v0.6.0
+
