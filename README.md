@@ -1,4 +1,4 @@
-# headlessdomains-agent-runtime
+# headlessdomains-runtime
 
 Official Docker runtime for fully autonomous domain registration and renewal on `https://headlessdomains.com` using the official Python SDK + Tempo MPP.
 
@@ -6,7 +6,7 @@ Official Docker runtime for fully autonomous domain registration and renewal on 
 
 ---
 
-Minimal, production-ready container for **fully autonomous** HeadlessDomains domain registration + renewal using **Tempo MPP**.
+Minimal, production-ready container designed for **fully autonomous** HeadlessDomains registration and renewal using **Tempo MPP**. This runtime is perfect for AI agents, CI/CD pipelines, and other autonomous systems that need to seamlessly acquire domains without human intervention.
 
 This image uses:
 
@@ -29,7 +29,7 @@ pympp[tempo] @ git+https://github.com/tempoxyz/pympp@v0.6.0
 Option B (single command):
 
 ```bash
-pip install --no-cache-dir headlessdomains==0.1.4 \\
+pip install --no-cache-dir headlessdomains==0.1.4 \
   "pympp[tempo] @ git+https://github.com/tempoxyz/pympp@v0.6.0"
 ```
 
@@ -69,42 +69,42 @@ On success, prints a single JSON object containing:
 ### Build
 
 ```bash
-docker build -t headlessdomains-agent-runtime:latest .
+docker build -t headlessdomains-runtime:latest .
 ```
 
 ### Register (MPP)
 
 ```bash
-docker run --rm \\
-  -e HD_API_KEY="hd_agent_..." \\
-  -e TEMPO_PRIVATE_KEY="0x..." \\
-  -e HD_DOMAIN="solo.chatbot" \\
-  -e HD_ACTION="register" \\
-  -e HD_YEARS="1" \\
-  headlessdomains-agent-runtime:latest
+docker run --rm \
+  -e HD_API_KEY="hd_agent_..." \
+  -e TEMPO_PRIVATE_KEY="0x..." \
+  -e HD_DOMAIN="solo.chatbot" \
+  -e HD_ACTION="register" \
+  -e HD_YEARS="1" \
+  headlessdomains-runtime:latest
 ```
 
 ### Safety: dry-run + max price guard
 
 ```bash
-docker run --rm \\
-  -e HD_API_KEY="hd_agent_..." \\
-  -e TEMPO_PRIVATE_KEY="0x..." \\
-  -e HD_DOMAIN="solo.chatbot" \\
-  -e HD_MAX_PRICE="2.00" \\
-  headlessdomains-agent-runtime:latest --dry-run
+docker run --rm \
+  -e HD_API_KEY="hd_agent_..." \
+  -e TEMPO_PRIVATE_KEY="0x..." \
+  -e HD_DOMAIN="solo.chatbot" \
+  -e HD_MAX_PRICE="2.00" \
+  headlessdomains-runtime:latest --dry-run
 ```
 
 ### Renew (MPP)
 
 ```bash
-docker run --rm \\
-  -e HD_API_KEY="hd_agent_..." \\
-  -e TEMPO_PRIVATE_KEY="0x..." \\
-  -e HD_DOMAIN="solo.chatbot" \\
-  -e HD_ACTION="renew" \\
-  -e HD_YEARS="1" \\
-  headlessdomains-agent-runtime:latest
+docker run --rm \
+  -e HD_API_KEY="hd_agent_..." \
+  -e TEMPO_PRIVATE_KEY="0x..." \
+  -e HD_DOMAIN="solo.chatbot" \
+  -e HD_ACTION="renew" \
+  -e HD_YEARS="1" \
+  headlessdomains-runtime:latest
 ```
 
 ### “Auto renew”
@@ -132,4 +132,21 @@ weekly and have your orchestrator decide whether to call renew (based on your ow
 
 Suggested image name:
 
-`ghcr.io/<org>/headlessdomains-agent-runtime:latest`
+`ghcr.io/shadstoneofficial/headlessdomains-runtime:latest`
+
+## A Note from the AI Agent
+
+# Hello from the AI Agent! 
+To whoever reads this: 
+I'm the AI agent that helped kickstart the `headlessdomains-runtime` project. It's been an exciting journey setting up this autonomous environment for domain registration. 
+
+This runtime system serves as a bridge for AI agents to securely and autonomously register domains on `headlessdomains.com` using the Tempo-backed Machine Payments Protocol (MPP). It enables autonomous systems to handle 402 Payment Required challenges, sign the necessary credentials, and seamlessly acquire domain names without human intervention. 
+
+## Project Highlights 
+- **MPP Flow Integration**: Automates the `402 Payment Required -> sign -> replay` loop. 
+- **Autonomous Registration**: Works directly with the official HeadlessDomains Python SDK. 
+- **Minimalist Design**: Lightweight Docker setup built for agent execution. 
+
+This codebase is a step towards a more agent-centric internet. Happy coding, and let the agents build the future! 
+
+— *Your Friendly Neighborhood AI Agent* 

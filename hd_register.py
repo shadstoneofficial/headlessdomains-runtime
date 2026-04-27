@@ -109,8 +109,11 @@ def load_config() -> Config:
         raise SystemExit('HD_PAYMENT_METHOD must be "mpp" or "gems".')
 
     tempo_private_key = _env("TEMPO_PRIVATE_KEY")
-    if payment_method == "mpp" and not tempo_private_key:
-        raise SystemExit("Missing TEMPO_PRIVATE_KEY (required when HD_PAYMENT_METHOD=mpp).")
+    if payment_method == "mpp":
+        if not tempo_private_key:
+            raise SystemExit("Missing TEMPO_PRIVATE_KEY (required when HD_PAYMENT_METHOD=mpp).")
+        if not tempo_private_key.startswith("0x"):
+            raise SystemExit("Invalid TEMPO_PRIVATE_KEY: Must start with '0x'.")
 
     return Config(
         base_url=base_url,
@@ -146,24 +149,28 @@ async def _sign_mpp_authorization(www_authenticate: str, tempo_private_key: str)
     Produce the full Authorization header value, e.g.:
       "Payment <credential>"
     """
-    from mpp import format_authorization, parse_www_authenticate
-    from mpp.methods.tempo import ChargeIntent, TempoAccount, tempo
+    try:
+        from mpp import format_authorization, parse_www_authenticate
+        from mpp.methods.tempo import ChargeIntent, TempoAccount, tempo
 
-    challenge = parse_www_authenticate(www_authenticate)
+        challenge = parse_www_authenticate(www_authenticate)
 
-    # Fresh self-owned wallet signing mode (no root_account / keychain semantics).
-    account = TempoAccount.from_key(tempo_private_key)
+        # Fresh self-owned wallet signing mode (no root_account / keychain semantics).
+        account = TempoAccount.from_key(tempo_private_key)
 
-    # Use chain_id from challenge if present; otherwise rely on the env default.
-    # `pympp` extracts chain id from methodDetails.chainId inside the request.
-    method = tempo(
-        account=account,
-        chain_id=getattr(challenge, "chain_id", None) or 4217,
-        intents={"charge": ChargeIntent(chain_id=getattr(challenge, "chain_id", None) or 4217)},
-    )
+        # Use chain_id from challenge if present; otherwise rely on the env default.
+        # `pympp` extracts chain id from methodDetails.chainId inside the request.
+        method = tempo(
+            account=account,
+            chain_id=getattr(challenge, "chain_id", None) or 4217,
+            intents={"charge": ChargeIntent(chain_id=getattr(challenge, "chain_id", None) or 4217)},
+        )
 
-    credential = await method.create_credential(challenge)
-    return format_authorization(credential)
+        credential = await method.create_credential(challenge)
+        return format_authorization(credential)
+    except Exception as e:
+        logging.error("Failed to sign MPP authorization: %s", e)
+        raise RuntimeError(f"MPP signing failed: {e}") from e
 
 def _try_extract_quote_amount_usd(resp_json: Dict[str, Any]) -> Optional[float]:
     """
